@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Library Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FBF9F5;
+      --surface: #FFFFFF;
+      --surface-muted: #F3EFE6;
+      --border: #E5DEC9;
+      --ink: #1E2421;
+      --ink-muted: #5C6660;
+      --primary: #1B4332;
+      --primary-hover: #2D6A4F;
+      --accent: #B45309;
+      --accent-soft: #FEF3C7;
+      --danger: #B91C1C;
+      --danger-soft: #FEE2E2;
+      --success-bg: #DCFCE7;
+      --success-ink: #166534;
+      --warn-bg: #FEE2E2;
+      --warn-ink: #991B1B;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(30, 36, 33, 0.05);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.15rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-family: 'Fraunces', serif;
+      font-weight: 700;
+      font-size: 1.25rem;
+    }
+
+    .brand h1 {
+      font-family: 'Fraunces', serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    nav {
+      display: flex;
+      gap: 0.5rem;
+      background: var(--surface-muted);
+      padding: 0.3rem;
+      border-radius: 10px;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+
+    main {
+      max-width: 1240px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 2rem;
+      flex: 1;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem 1.35rem;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+
+    .stat-value {
+      font-family: 'Fraunces', serif;
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 0.25rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .search-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      flex: 1;
+      min-width: 260px;
+    }
+
+    input, select {
+      font-family: inherit;
+      font-size: 0.9rem;
+      padding: 0.6rem 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--ink);
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.82rem;
+      padding: 0.5rem 0.85rem;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--ink);
+    }
+
+    .btn-outline:hover {
+      background: var(--surface-muted);
+    }
+
+    .btn-accent {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: #FDE68A;
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #FECACA;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #FCA5A5;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+      gap: 1.15rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    .badge-type {
+      background: var(--surface-muted);
+      color: var(--ink-muted);
+    }
+
+    .badge-available {
+      background: var(--success-bg);
+      color: var(--success-ink);
+    }
+
+    .badge-borrowed {
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+    }
+
+    .card h3 {
+      font-family: 'Fraunces', serif;
+      font-size: 1.15rem;
+      color: var(--ink);
+      margin-top: 0.5rem;
+    }
+
+    .card-meta {
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      margin-top: 0.25rem;
+    }
+
+    .card-details {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      padding-top: 0.65rem;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .fine-link {
+      color: var(--primary);
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: 0.8rem;
+    }
+
+    .card-actions {
+      margin-top: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .action-group {
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      box-shadow: var(--shadow);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+
+    th {
+      background: var(--surface-muted);
+      padding: 0.85rem 1.1rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    td {
+      padding: 0.9rem 1.1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .hidden { display: none !important; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 36, 33, 0.45);
+      display: grid;
+      place-items: center;
+      padding: 1rem;
+      z-index: 50;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius);
+      max-width: 440px;
+      width: 100%;
+      padding: 1.5rem;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.18);
+    }
+
+    .modal h2 {
+      font-family: 'Fraunces', serif;
+      font-size: 1.25rem;
+      color: var(--primary);
+      margin-bottom: 1rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .form-group label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.6rem;
+      margin-top: 1.25rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: var(--primary);
+      color: #fff;
+      padding: 0.8rem 1.2rem;
+      border-radius: 10px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      z-index: 60;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.25rem;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">L</div>
+        <div>
+          <h1>Library Management System</h1>
+          <p>Catalog, Circulation, Fines &amp; Member Administration</p>
+        </div>
+      </div>
+      <nav>
+        <button class="nav-btn active" onclick="switchTab('catalog', this)">Catalog &amp; Circulation</button>
+        <button class="nav-btn" onclick="switchTab('members', this)">Members Directory</button>
+        <button class="nav-btn" onclick="switchTab('overview', this)">Circulation Overview</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="stats-grid" id="statsGrid"></section>
+
+    <section id="tab-catalog">
+      <div class="toolbar">
+        <div class="search-group">
+          <input type="text" id="searchInput" class="search-input" placeholder="Search by title, author, publisher, or ID..." oninput="renderCatalog()" />
+          <select id="typeFilter" onchange="renderCatalog()">
+            <option value="ALL">All Types</option>
+            <option value="Book">Books</option>
+            <option value="Magazine">Magazines</option>
+          </select>
+          <select id="statusFilter" onchange="renderCatalog()">
+            <option value="ALL">All Statuses</option>
+            <option value="AVAILABLE">Available</option>
+            <option value="BORROWED">Checked Out</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="openAddItemModal()">+ Add New Item</button>
+      </div>
+      <div class="catalog-grid" id="catalogGrid"></div>
+    </section>
+
+    <section id="tab-members" class="hidden">
+      <div class="toolbar">
+        <input type="text" id="memberSearchInput" class="search-input" placeholder="Search members by name, email, or ID..." oninput="renderMembers()" />
+        <button class="btn btn-primary" onclick="openAddMemberModal()">+ Register Member</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Member ID</th>
+              <th>Full Name</th>
+              <th>Email</th>
+              <th>Membership Tier</th>
+              <th>Borrowed Items</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="membersTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-overview" class="hidden">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Item ID</th>
+              <th>Title</th>
+              <th>Type</th>
+              <th>Status</th>
+              <th>Daily Fine Rate</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="overviewTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Library Management System &bull; Built with Java Object-Oriented Architecture
+  </footer>
+
+  <div id="modalBackdrop" class="modal-backdrop hidden" onclick="closeModal(event)">
+    <div class="modal" id="modalContent" onclick="event.stopPropagation()"></div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    class LibraryItem {
+      constructor(id, title, author, category, dailyFineRate = 1.50, available = true, borrowedBy = null) {
+        this.id = id;
+        this.title = title;
+        this.author = author;
+        this.category = category;
+        this.dailyFineRate = Number(dailyFineRate);
+        this.available = available;
+        this.borrowedBy = borrowedBy;
+      }
+      calculateLateFee(days) {
+        return Math.max(0, days) * this.dailyFineRate;
+      }
+    }
+
+    class Book extends LibraryItem {
+      constructor(id, title, author, category, isbn, pages, dailyFineRate = 1.50, available = true, borrowedBy = null) {
+        super(id, title, author, category, dailyFineRate, available, borrowedBy);
+        this.type = 'Book';
+        this.isbn = isbn;
+        this.pages = pages;
+      }
+    }
+
+    class Magazine extends LibraryItem {
+      constructor(id, title, publisher, category, issueNumber, month, dailyFineRate = 0.75, available = true, borrowedBy = null) {
+        super(id, title, publisher, category, dailyFineRate, available, borrowedBy);
+        this.type = 'Magazine';
+        this.issueNumber = issueNumber;
+        this.month = month;
+      }
+    }
+
+    class Member {
+      constructor(id, name, email, tier) {
+        if (!name.trim()) throw new Error("Member name is required.");
+        if (!email.includes("@")) throw new Error("Valid email is required.");
+        this.id = id;
+        this.name = name.trim();
+        this.email = email.trim();
+        this.tier = tier;
+      }
+    }
+
+    const catalog = [
+      new Book("BK-101", "Effective Java", "Joshua Bloch", "Computer Science", "978-0134685991", 416, 1.50, true),
+      new Book("BK-102", "Clean Code", "Robert C. Martin", "Software Engineering", "978-0132350884", 464, 1.50, false, "MEM-01"),
+      new Book("BK-103", "Design Patterns", "Erich Gamma et al.", "Architecture", "978-0201633610", 395, 2.00, true),
+      new Book("BK-104", "The Pragmatic Programmer", "Andrew Hunt", "Software Craft", "978-0135957059", 352, 1.50, true),
+      new Magazine("MG-201", "ACM Queue", "ACM Publications", "Technology", 42, "October 2026", 0.75, true),
+      new Magazine("MG-202", "IEEE Software", "IEEE Computer Society", "Engineering", 19, "November 2026", 0.75, false, "MEM-02")
+    ];
+
+    const members = [
+      new Member("MEM-01", "Aarav Sharma", "aarav.sharma@library.org", "Faculty"),
+      new Member("MEM-02", "Priya Nair", "priya.nair@library.org", "Student"),
+      new Member("MEM-03", "Rohan Kulkarni", "rohan.k@library.org", "Researcher")
+    ];
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      setTimeout(() => t.classList.add("hidden"), 3200);
+    }
+
+    function switchTab(tab, btn) {
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      ["catalog", "members", "overview"].forEach(id => {
+        document.getElementById("tab-" + id).classList.toggle("hidden", id !== tab);
+      });
+      if (tab === "overview") renderOverview();
+    }
+
+    function renderStats() {
+      const total = catalog.length;
+      const available = catalog.filter(i => i.available).length;
+      const borrowed = total - available;
+      document.getElementById("statsGrid").innerHTML = `
+        <div class="stat-card"><div class="stat-label">Total Holdings</div><div class="stat-value">${total}</div></div>
+        <div class="stat-card"><div class="stat-label">Available Now</div><div class="stat-value">${available}</div></div>
+        <div class="stat-card"><div class="stat-label">Checked Out</div><div class="stat-value">${borrowed}</div></div>
+        <div class="stat-card"><div class="stat-label">Active Members</div><div class="stat-value">${members.length}</div></div>
+      `;
+    }
+
+    function renderCatalog() {
+      const q = document.getElementById("searchInput").value.toLowerCase();
+      const type = document.getElementById("typeFilter").value;
+      const status = document.getElementById("statusFilter").value;
+
+      const filtered = catalog.filter(item => {
+        const matchesQuery = item.title.toLowerCase().includes(q) || item.author.toLowerCase().includes(q) || item.id.toLowerCase().includes(q);
+        const matchesType = type === "ALL" || item.type === type;
+        const matchesStatus = status === "ALL" || (status === "AVAILABLE" ? item.available : !item.available);
+        return matchesQuery && matchesType && matchesStatus;
+      });
+
+      document.getElementById("catalogGrid").innerHTML = filtered.map(item => {
+        const borrower = item.borrowedBy ? members.find(m => m.id === item.borrowedBy)?.name || item.borrowedBy : null;
+        const metaExtra = item.type === "Book" ? `ISBN: ${item.isbn} &bull; ${item.pages}p` : `Issue #${item.issueNumber} &bull; ${item.month}`;
+        return `
+          <div class="card">
+            <div>
+              <div class="card-top">
+                <span class="badge badge-type">${item.type} &bull; ${item.id}</span>
+                <span class="badge ${item.available ? 'badge-available' : 'badge-borrowed'}">
+                  ${item.available ? 'Available' : 'Checked Out'}
+                </span>
+              </div>
+              <h3>${item.title}</h3>
+              <p class="card-meta">${item.author} &bull; ${item.category}</p>
+            </div>
+            <div>
+              <div class="card-details">
+                <span>${metaExtra}</span>
+                <button class="fine-link" onclick="openSetFineModal('${item.id}')">$${item.dailyFineRate.toFixed(2)}/day (Set Fine)</button>
+              </div>
+              <div class="card-actions">
+                <span style="font-size:0.8rem; color:var(--ink-muted);">
+                  ${borrower ? 'Held by ' + borrower : 'Ready for issue'}
+                </span>
+                <div class="action-group">
+                  ${item.available
+                    ? `<button class="btn btn-primary" onclick="openIssueModal('${item.id}')">Issue</button>
+                       <button class="btn btn-danger" onclick="deleteItem('${item.id}')">Delete</button>`
+                    : `<button class="btn btn-accent" onclick="openReturnModal('${item.id}')">Return</button>
+                       <button class="btn btn-danger" disabled title="Return item before deleting">Delete</button>`}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openSetFineModal(itemId) {
+      const item = catalog.find(i => i.id === itemId);
+      openModal(`
+        <h2>Set Fine Rate — "${item.title}"</h2>
+        <div class="form-group">
+          <label>Daily Late Fine ($)</label>
+          <input type="number" id="newFineRateInput" value="${item.dailyFineRate.toFixed(2)}" min="0" step="0.25" />
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="confirmSetFine('${itemId}')">Save Fine</button>
+        </div>
+      `);
+    }
+
+    function confirmSetFine(itemId) {
+      const rate = parseFloat(document.getElementById("newFineRateInput").value);
+      if (isNaN(rate) || rate < 0) {
+        alert("Please enter a valid fine of 0 or more.");
+        return;
+      }
+      const item = catalog.find(i => i.id === itemId);
+      item.dailyFineRate = rate;
+      closeModal();
+      refreshAll();
+      if (!document.getElementById("tab-overview").classList.contains("hidden")) {
+        renderOverview();
+      }
+      showToast(`Fine for "${item.title}" set to $${rate.toFixed(2)}/day`);
+    }
+
+    function deleteItem(itemId) {
+      const idx = catalog.findIndex(i => i.id === itemId);
+      if (idx === -1) return;
+      const item = catalog[idx];
+      if (!item.available) {
+        alert("Return this item before deleting it.");
+        return;
+      }
+      if (!confirm(`Delete ${item.type.toLowerCase()} "${item.title}" (${item.id})?`)) return;
+      catalog.splice(idx, 1);
+      refreshAll();
+      showToast(`Deleted "${item.title}"`);
+    }
+
+    function renderMembers() {
+      const q = document.getElementById("memberSearchInput").value.toLowerCase();
+      const filtered = members.filter(m => m.name.toLowerCase().includes(q) || m.email.toLowerCase().includes(q) || m.id.toLowerCase().includes(q));
+      document.getElementById("membersTableBody").innerHTML = filtered.map(m => {
+        const count = catalog.filter(i => i.borrowedBy === m.id).length;
+        return `
+          <tr>
+            <td><strong>${m.id}</strong></td>
+            <td>${m.name}</td>
+            <td>${m.email}</td>
+            <td><span class="badge badge-type">${m.tier}</span></td>
+            <td>${count} item(s)</td>
+            <td>
+              <button class="btn btn-danger" ${count > 0 ? 'disabled title="Member has active borrowed items"' : ''} onclick="deleteMember('${m.id}')">
+                Delete
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function deleteMember(memberId) {
+      const idx = members.findIndex(m => m.id === memberId);
+      if (idx === -1) return;
+      const member = members[idx];
+      const activeLoans = catalog.filter(i => i.borrowedBy === memberId).length;
+      if (activeLoans > 0) {
+        alert("Cannot delete a member who still has borrowed items.");
+        return;
+      }
+      if (!confirm(`Delete member "${member.name}" (${member.id})?`)) return;
+      members.splice(idx, 1);
+      refreshAll();
+      showToast(`Deleted member: ${member.name}`);
+    }
+
+    function renderOverview() {
+      document.getElementById("overviewTableBody").innerHTML = catalog.map(item => `
+        <tr>
+          <td><strong>${item.id}</strong></td>
+          <td>${item.title}</td>
+          <td>${item.type}</td>
+          <td><span class="badge ${item.available ? 'badge-available' : 'badge-borrowed'}">${item.available ? 'Available' : 'Checked Out'}</span></td>
+          <td>$${item.dailyFineRate.toFixed(2)} / day</td>
+          <td><button class="btn btn-outline" onclick="openSetFineModal('${item.id}')">Set Fine</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function openModal(html) {
+      document.getElementById("modalContent").innerHTML = html;
+      document.getElementById("modalBackdrop").classList.remove("hidden");
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.add("hidden");
+    }
+
+    function openIssueModal(itemId) {
+      const item = catalog.find(i => i.id === itemId);
+      const options = members.map(m => `<option value="${m.id}">${m.name} (${m.id})</option>`).join("");
+      openModal(`
+        <h2>Issue "${item.title}"</h2>
+        <div class="form-group">
+          <label>Select Member</label>
+          <select id="issueMemberSelect">${options}</select>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="confirmIssue('${itemId}')">Confirm Issue</button>
+        </div>
+      `);
+    }
+
+    function confirmIssue(itemId) {
+      const memberId = document.getElementById("issueMemberSelect").value;
+      const item = catalog.find(i => i.id === itemId);
+      item.available = false;
+      item.borrowedBy = memberId;
+      closeModal();
+      refreshAll();
+      showToast(`Issued "${item.title}" to ${memberId}`);
+    }
+
+    function openReturnModal(itemId) {
+      const item = catalog.find(i => i.id === itemId);
+      openModal(`
+        <h2>Return "${item.title}"</h2>
+        <div class="form-group">
+          <label>Overdue Days (Rate: $${item.dailyFineRate.toFixed(2)}/day)</label>
+          <input type="number" id="overdueDaysInput" value="0" min="0" oninput="updateFeePreview('${itemId}')" />
+        </div>
+        <p id="feePreview" style="font-size:0.9rem; font-weight:600; color:var(--primary);">Calculated Late Fee: $0.00</p>
+        <div class="modal-actions">
+          <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="confirmReturn('${itemId}')">Confirm Return</button>
+        </div>
+      `);
+    }
+
+    function updateFeePreview(itemId) {
+      const item = catalog.find(i => i.id === itemId);
+      const days = parseInt(document.getElementById("overdueDaysInput").value || "0", 10);
+      document.getElementById("feePreview").textContent = `Calculated Late Fee: $${item.calculateLateFee(days).toFixed(2)}`;
+    }
+
+    function confirmReturn(itemId) {
+      const item = catalog.find(i => i.id === itemId);
+      const days = parseInt(document.getElementById("overdueDaysInput").value || "0", 10);
+      const fee = item.calculateLateFee(days);
+      item.available = true;
+      item.borrowedBy = null;
+      closeModal();
+      refreshAll();
+      showToast(`Returned "${item.title}". Late fee: $${fee.toFixed(2)}`);
+    }
+
+    function openAddItemModal() {
+      openModal(`
+        <h2>Add Catalog Item</h2>
+        <div class="form-group">
+          <label>Item Type</label>
+          <select id="newItemType" onchange="toggleFineDefault()">
+            <option value="Book">Book</option>
+            <option value="Magazine">Magazine</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Title</label>
+          <input type="text" id="newItemTitle" placeholder="Enter title" />
+        </div>
+        <div class="form-group">
+          <label>Author / Publisher</label>
+          <input type="text" id="newItemAuthor" placeholder="Enter author or publisher" />
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <input type="text" id="newItemCategory" placeholder="e.g., Computer Science" />
+        </div>
+        <div class="form-group">
+          <label>Daily Fine Rate ($)</label>
+          <input type="number" id="newItemFine" value="1.50" min="0" step="0.25" />
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="confirmAddItem()">Add Item</button>
+        </div>
+      `);
+    }
+
+    function toggleFineDefault() {
+      const type = document.getElementById("newItemType").value;
+      document.getElementById("newItemFine").value = type === "Book" ? "1.50" : "0.75";
+    }
+
+    function confirmAddItem() {
+      const type = document.getElementById("newItemType").value;
+      const title = document.getElementById("newItemTitle").value.trim();
+      const author = document.getElementById("newItemAuthor").value.trim();
+      const category = document.getElementById("newItemCategory").value.trim() || "General";
+      const fine = parseFloat(document.getElementById("newItemFine").value);
+      if (!title || !author) return alert("Title and Author/Publisher are required.");
+      if (isNaN(fine) || fine < 0) return alert("Please enter a valid fine of 0 or more.");
+
+      const id = (type === "Book" ? "BK-" : "MG-") + (100 + catalog.length + 1);
+      if (type === "Book") {
+        catalog.unshift(new Book(id, title, author, category, "978-0000000000", 300, fine));
+      } else {
+        catalog.unshift(new Magazine(id, title, author, category, 1, "December 2026", fine));
+      }
+      closeModal();
+      refreshAll();
+      showToast(`Added ${type}: "${title}" ($${fine.toFixed(2)}/day fine)`);
+    }
+
+    function openAddMemberModal() {
+      openModal(`
+        <h2>Register Library Member</h2>
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="newMemberName" placeholder="Enter full name" />
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="newMemberEmail" placeholder="name@example.com" />
+        </div>
+        <div class="form-group">
+          <label>Membership Tier</label>
+          <select id="newMemberTier">
+            <option value="Student">Student</option>
+            <option value="Faculty">Faculty</option>
+            <option value="Researcher">Researcher</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="confirmAddMember()">Register</button>
+        </div>
+      `);
+    }
+
+    function confirmAddMember() {
+      try {
+        const name = document.getElementById("newMemberName").value;
+        const email = document.getElementById("newMemberEmail").value;
+        const tier = document.getElementById("newMemberTier").value;
+        const id = "MEM-0" + (members.length + 1);
+        members.push(new Member(id, name, email, tier));
+        closeModal();
+        refreshAll();
+        showToast(`Registered member: ${name}`);
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    function refreshAll() {
+      renderStats();
+      renderCatalog();
+      renderMembers();
+    }
+
+    refreshAll();
+  </script>
+</body>
+</html>
