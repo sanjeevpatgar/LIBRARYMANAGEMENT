@@ -29,7 +29,7 @@ jobs:
       - name: Upload Website
         uses: actions/upload-pages-artifact@v4
         with:
-          path: ./LibraryManagementSystem/src/main
+          path: .https://github.com/sanjeevpatgar/LIBRARYMANAGEMENT/tree/main/LibraryManagementSystem/src/main/resources/static
 
       - name: Deploy Website
         id: deployment
